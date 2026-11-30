@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    # Larastan の更新でより厳しいレベルが追加されても変わらないよう、max ではなく数値で固定する
+    level: 10
+    paths:
+        - app
+        - bootstrap
+        - config
+        - database
+        - routes
+        - tests
+    excludePaths:
+        - bootstrap/cache
