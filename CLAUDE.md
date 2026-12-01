@@ -32,5 +32,6 @@
 ## 実装方針
 
 - 認証が必要な操作は、すべてメール認証済みであることも必須にする
-- テストは Feature テストのみ（ブラウザテストは書かない）
+- テストは Feature テストを基本とし、アプリを起動せずに確かめられる処理には Unit テストも使ってよい
+- ブラウザテストは書かない
 - 次のものは導入しない: Pest、Dusk / Selenium、phpMyAdmin、Laravel Debugbar、Laravel Telescope、ide-helper、Vitest、husky、@prettier/plugin-php
