@@ -31,6 +31,23 @@ class ProfileTest extends TestCase
         $this->patch('/mypage/profile', $this->validInput())->assertRedirect('/login');
     }
 
+    public function test_unverified_user_is_redirected_to_email_verification_notice_from_profile_screen(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->get('/mypage/profile')->assertRedirect('/email/verify');
+    }
+
+    public function test_unverified_user_cannot_update_profile(): void
+    {
+        $user = User::factory()->unverified()->create(['name' => '元の名前']);
+
+        $response = $this->actingAs($user)->patch('/mypage/profile', $this->validInput());
+
+        $response->assertRedirect('/email/verify');
+        $this->assertSame('元の名前', $user->refresh()->name);
+    }
+
     public function test_profile_screen_shows_form_fields_with_current_values(): void
     {
         $user = User::factory()->create([

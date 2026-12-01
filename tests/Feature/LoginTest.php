@@ -54,6 +54,19 @@ class LoginTest extends TestCase
         $response->assertRedirect('/members-only');
     }
 
+    public function test_unverified_user_is_redirected_to_email_verification_notice_after_login(): void
+    {
+        $user = User::factory()->unverified()->create(['email' => 'test@example.com']);
+
+        $response = $this->post('/login', [
+            'email' => 'test@example.com',
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect('/email/verify');
+        $this->assertAuthenticatedAs($user);
+    }
+
     /**
      * @param  array<string, string>  $input
      */

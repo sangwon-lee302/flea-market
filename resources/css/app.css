@@ -1,1 +1,6 @@
 @import 'tailwindcss';
+
+/* Alpine.js が動き出すまで、x-cloak の付いた要素を隠す */
+[x-cloak] {
+    display: none !important;
+}
