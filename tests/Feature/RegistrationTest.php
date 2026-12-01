@@ -26,11 +26,11 @@ class RegistrationTest extends TestCase
         $this->get('/register')->assertDontSee('<nav', false);
     }
 
-    public function test_user_can_register_and_is_redirected_to_top_page(): void
+    public function test_user_can_register_and_is_redirected_to_profile_screen(): void
     {
         $response = $this->post('/register', $this->validInput());
 
-        $response->assertRedirect('/');
+        $response->assertRedirect('/mypage/profile');
         $this->assertAuthenticated();
 
         $user = User::query()->sole();
@@ -47,7 +47,7 @@ class RegistrationTest extends TestCase
             'password_confirmation' => '12345678',
         ]));
 
-        $response->assertRedirect('/');
+        $response->assertRedirect('/mypage/profile');
         $this->assertAuthenticated();
     }
 

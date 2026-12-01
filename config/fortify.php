@@ -75,6 +75,11 @@ return [
 
     'home' => '/',
 
+    // 会員登録後はプロフィール設定画面へ遷移させる
+    'redirects' => [
+        'register' => '/mypage/profile',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain

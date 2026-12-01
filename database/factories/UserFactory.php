@@ -29,6 +29,12 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'avatar' => null,
+            'postal_code' => fake()->numerify('###-####'),
+            // prefecture() や secondaryAddress() は日本語ロケールにだけあるメソッドで、
+            // Larastan が型を知らずエラーになるため、parse() 経由で呼ぶ
+            'address' => fake()->parse('{{prefecture}}{{city}}{{streetAddress}}'),
+            'building' => fake()->parse('{{secondaryAddress}}'),
             'remember_token' => Str::random(10),
         ];
     }
