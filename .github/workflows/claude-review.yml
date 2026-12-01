@@ -1,0 +1,90 @@
+name: Claude レビュー
+
+on:
+  pull_request:
+    # reopened: 閉じている間に push されたコミットが、再オープン時に PR に取り込まれることがあるため
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# 同じ PR で新しい push があったら、実行中の古いレビューは取り消す
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    name: Claude によるレビュー
+    # 下書きの PR はレビューしない（下書きを解除したときに ready_for_review で動く）
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR 番号: ${{ github.event.pull_request.number }}
+            HEAD コミット: ${{ github.event.pull_request.head.sha }}
+
+            この PR をレビューし、結果を日本語で投稿してください。
+
+            ## 手順
+
+            1. `gh pr view` で PR のタイトルと説明文を、`gh pr diff` で差分を確認する。説明文の「補足」などに書かれた意図的な判断は前提として尊重し、それに反対する指摘はしない
+            2. リポジトリ直下の CLAUDE.md と、変更されたファイルと同じディレクトリまたはその親ディレクトリにある CLAUDE.md を読む
+            3. これまでのレビューを `gh pr view --comments` と `gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments` で確認する。修正が force push された後の再レビューでは、すでに指摘・提案した内容を繰り返さない
+            4. 下の基準に沿って「要修正」と「提案」を洗い出す
+            5. 要修正の各項目は、投稿する前にコードを読み直し、どの入力や操作でどう誤った結果になるかを具体的に説明できるか確かめる。説明できないものは要修正から外し、「未確認」と明記して提案に回す
+            6. 下の「投稿方法」に沿って投稿する
+
+            ## 要修正
+
+            変更された箇所にあり、次のどちらかに当たるもの。
+
+            - バグ: 構文エラーや未定義の参照などで動かない、誤った結果になる、認可漏れなどのセキュリティ上の欠陥がある
+            - CLAUDE.md の明確な違反: 違反している規約を引用できるもの
+
+            ある状況が「起こりえない」として指摘を見送るのは、それを保証している仕組み（ルートモデルバインディング、DB の NOT NULL 制約、バリデーション、ミドルウェアなど）を具体的に示せる場合だけにする。示せなければ「未確認」として提案に挙げる。
+
+            ## 提案
+
+            必須ではないが、取り入れるとコードが良くなるもの。重要なものから並べる。該当するものがなければ「なし」とし、件数を埋めるために無理に挙げない。
+
+            - 設計、責務の分け方、命名、読みやすさなど、ツールでは判定できない書き方
+            - テストの不足: 変更された振る舞いのうちテストされていないケースを具体的に挙げる（例: 「購入済みの商品を購入しようとした場合のテストがない」）
+            - 要修正の検証で確かめきれなかった懸念（「未確認」と明記し、何を確かめれば判断できるかを書く）
+
+            ## 指摘しないもの
+
+            - Pint・Larastan・Prettier で検出できるもの（CI で確認している）
+            - この PR より前からある問題
+            - 一見バグに見えるが、実際には正しいコード
+            - 好みの違いにすぎず、採用しても読みやすさや保守性が変わらない指摘（例: 同じ意味の別の名前への変更、動作が同じ別の書き方への変更、コメントの言い回しの変更）
+
+            ## 投稿方法
+
+            - 要修正は `mcp__github_inline_comment__create_inline_comment` で該当行に 1 件ずつ投稿する（`confirmed: true` を付ける）。小さく完結する修正なら、そのまま適用できる suggestion ブロックを付ける。同じ問題を重複して投稿しない
+            - 最後に、まとめを `gh pr comment` で 1 件投稿する。形式は次のとおり
+
+            ```
+            ## Claude レビュー（HEAD コミットの短縮 SHA）
+
+            ### 要修正
+
+            - 問題の概要（インラインコメント参照）
+            （なければ「なし」。前回の要修正が解消されていれば、その旨も書く）
+
+            ### 提案
+
+            1. 内容と理由（`ファイルパス:行番号`）。未確認の懸念は先頭に「未確認:」と付ける
+            （なければ「なし」）
+            ```
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments:*)"
