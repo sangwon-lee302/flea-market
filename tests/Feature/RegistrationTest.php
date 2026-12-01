@@ -17,7 +17,13 @@ class RegistrationTest extends TestCase
         $response = $this->get('/register');
 
         $response->assertOk();
-        $response->assertSeeInOrder(['会員登録', 'ユーザー名', 'メールアドレス', 'パスワード', '確認用パスワード', '登録する']);
+        $response->assertSeeInOrder(['会員登録', 'ユーザー名', 'メールアドレス', 'パスワード', '確認用パスワード', '登録する', 'ログインはこちら']);
+        $response->assertSee('href="'.route('login').'"', false);
+    }
+
+    public function test_registration_screen_header_shows_only_logo(): void
+    {
+        $this->get('/register')->assertDontSee('<nav', false);
     }
 
     public function test_user_can_register_and_is_redirected_to_top_page(): void
