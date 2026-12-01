@@ -23,7 +23,8 @@
 ## 作業の進め方
 
 - 1 issue = 1 ブランチ = 1 PR。ブランチ名は `種別/kebab-case`（例: `feat/add-app-layout`）
-- issue と PR にはマイルストーンと種別ラベルを 1 つ付ける（feat / fix / refactor / test / docs / ci / chore）
+- issue と PR には種別ラベルを 1 つ付ける（feat / fix / refactor / test / docs / ci / chore）
+- 機能に属する作業の issue と PR にはその機能のマイルストーンを付ける。どの機能にも属さない横断的な作業（CLAUDE.md の見直しなど）には付けない
 - issue は次に取り組むマイルストーンの分だけ作る
 - 1 ブランチ終えたら PR を作って止まり、レビューを待つ。次のブランチは頼まれるまで始めない
 - PR のマージはユーザーが行う
@@ -32,5 +33,6 @@
 ## 実装方針
 
 - 認証が必要な操作は、すべてメール認証済みであることも必須にする
-- テストは Feature テストのみ（ブラウザテストは書かない）
+- テストは Feature テストを基本とし、アプリを起動せずに確かめられる処理には Unit テストも使ってよい
+- ブラウザテストは書かない
 - 次のものは導入しない: Pest、Dusk / Selenium、phpMyAdmin、Laravel Debugbar、Laravel Telescope、ide-helper、Vitest、husky、@prettier/plugin-php
