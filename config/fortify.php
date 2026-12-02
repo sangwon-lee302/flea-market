@@ -75,9 +75,11 @@ return [
 
     'home' => '/',
 
-    // 会員登録後はプロフィール設定画面へ遷移させる
+    // 会員登録後はメール認証誘導画面へ、メール認証後はプロフィール設定画面へ遷移させる。
+    // 遷移先の URL はここにだけ書き、FortifyServiceProvider で差し替えたレスポンスもここを読む
     'redirects' => [
-        'register' => '/mypage/profile',
+        'register' => '/email/verify',
+        'email-verification' => '/mypage/profile',
     ],
 
     /*
@@ -149,6 +151,7 @@ return [
 
     'features' => [
         Features::registration(),
+        Features::emailVerification(),
     ],
 
 ];
