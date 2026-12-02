@@ -26,6 +26,7 @@
 - issue と PR には種別ラベルを 1 つ付ける（feat / fix / refactor / test / docs / ci / chore）
 - 機能に属する作業の issue と PR にはその機能のマイルストーンを付ける。どの機能にも属さない横断的な作業（CLAUDE.md の見直しなど）には付けない
 - issue は次に取り組むマイルストーンの分だけ作る
+- 画面を作る issue では、完了条件にレスポンシブ対応を含める
 - 1 ブランチ終えたら PR を作って止まり、レビューを待つ。次のブランチは頼まれるまで始めない
 - PR のマージはユーザーが行う
 - レビューでの修正は修正コミットを積まず、ブランチのコミットを書き換えて force push する
@@ -33,6 +34,8 @@
 ## 実装方針
 
 - 認証が必要な操作は、すべてメール認証済みであることも必須にする
+- 画面は 375px〜1440px のどの幅でも崩れないようにする
+    - 確認は 375px・768px・1440px に加え、CSS のブレークポイントの前後（例: 767px と 768px）で行い、確認した幅を PR の「テスト」に書く
 - テストは Feature テストを基本とし、アプリを起動せずに確かめられる処理には Unit テストも使ってよい
 - ブラウザテストは書かない
 - 次のものは導入しない: Pest、Dusk / Selenium、phpMyAdmin、Laravel Debugbar、Laravel Telescope、ide-helper、Vitest、husky、@prettier/plugin-php
