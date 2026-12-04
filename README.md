@@ -27,3 +27,7 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app composer:latest 
 ```bash
 ./vendor/bin/sail test
 ```
+
+## 仕様の補足
+
+仕様書に書かれていないことや、解釈が分かれることについて決めた振る舞いは、[docs/spec-supplement.md](docs/spec-supplement.md) にまとめています。コンビニ支払いでは購入が記録されないことや、二重購入を防がないことなど、このアプリの制限もここに書いています。
